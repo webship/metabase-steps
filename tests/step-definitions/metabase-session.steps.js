@@ -180,9 +180,9 @@ Given(/^the BI app has a user "([^"]+) ([^" ]+)" with the e-mail "([^"]+@[^"]+)"
     });
     await invite.click();
     const dialog = h.dialogWith(page, 'first_name');
-    await dialog.locator('input[name="first_name"]').fill(first);
-    await dialog.locator('input[name="last_name"]').fill(last);
-    await dialog.locator('input[name="email"]').fill(email);
+    await h.fillField(dialog.locator('input[name="first_name"]'), first);
+    await h.fillField(dialog.locator('input[name="last_name"]'), last);
+    await h.fillField(dialog.locator('input[name="email"]'), email);
     await dialog.getByRole('button').filter({ hasText: /^Create$/ }).click();
     const made = await h.until(async () => (await h.usersByEmail(this, email)).length === 1, h.WAIT.request);
     if (!made) throw h.failure(page, `The BI app did not make the user "${email}".`, { hint: 'Check the dialog\'s message (an e-mail taken).' });

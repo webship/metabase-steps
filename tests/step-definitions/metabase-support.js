@@ -191,6 +191,21 @@ function dialogWith(page, field) {
   return page.getByRole('dialog').filter({ has: page.locator(`input[name="${field}"]`) }).first();
 }
 
+/**
+ * Fill a field of a form that may still be setting itself up (a dialog's form sets its first values just after it
+ * shows, and on a slow host that can clear what was typed): filled again until it holds the value.
+ */
+async function fillField(field, value) {
+  await field.waitFor({ state: 'visible', timeout: WAIT.element });
+  const held = await until(async () => {
+    if ((await field.inputValue()) === value) return true;
+    await field.fill(value);
+    await new Promise((r) => setTimeout(r, 300));
+    return (await field.inputValue()) === value;
+  }, WAIT.element);
+  if (!held) throw new Error(`The field did not keep the text "${value}".`);
+}
+
 /** Sign out on the page: the settings menu's "Sign out", waited for until the sign-in page answers. */
 async function signOut(world) {
   const page = world.page;
@@ -405,5 +420,5 @@ After(async function () {
 
 module.exports = {
   WAIT, settings, base, adminPassword, newPassword, hide, escape, names, until, text, noteCookies, go, appReady, signIn,
-  signOut, dialogWith, api, apiGet, apiSend, itemsNamed, oneItem, databaseNamed, usersByEmail, redactErrors, failure, friendly,
+  signOut, dialogWith, fillField, api, apiGet, apiSend, itemsNamed, oneItem, databaseNamed, usersByEmail, redactErrors, failure, friendly,
 };

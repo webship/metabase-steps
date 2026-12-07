@@ -170,7 +170,7 @@ When(/^(?:I|we) save the question as "([^"]+)"(?: in the collection "([^"]+)")?$
   }
   await page.locator('[data-testid="qb-save-button"]').first().click();
   const dialog = h.dialogWith(page, 'name');
-  await dialog.locator('input[name="name"]').fill(name);
+  await h.fillField(dialog.locator('input[name="name"]'), name);
   if (collection) {
     const target = await h.oneItem(this, 'collection', collection);
     await dialog.locator('[data-testid="dashboard-and-collection-picker-button"], [data-testid="collection-picker-button"]').first().click();
@@ -224,7 +224,7 @@ When(/^(?:I|we) create the dashboard "([^"]+)"$/, async function (name) {
   }
   await newMenu(this, 'Dashboard');
   const dialog = h.dialogWith(page, 'name');
-  await dialog.locator('input[name="name"]').fill(name);
+  await h.fillField(dialog.locator('input[name="name"]'), name);
   this.biMade.dashboard.push(name);
   await dialog.getByRole('button').filter({ hasText: /^Create$/ }).click();
   await page.waitForURL((u) => /^\/dashboard\/\d+/.test(u.pathname), { timeout: h.WAIT.element });
@@ -312,7 +312,7 @@ When(/^(?:I|we) create the collection "([^"]+)"$/, async function (name) {
   await h.appReady(page);
   await page.locator('button[aria-label="Create a new collection"]').first().click();
   const dialog = h.dialogWith(page, 'name');
-  await dialog.locator('input[name="name"]').fill(name);
+  await h.fillField(dialog.locator('input[name="name"]'), name);
   this.biMade.collection.push(name);
   await dialog.getByRole('button').filter({ hasText: /^Create$/ }).click();
   if (!(await h.until(async () => (await h.itemsNamed(this, 'collection', name)).length === 1, h.WAIT.request))) {
