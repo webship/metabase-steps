@@ -169,7 +169,7 @@ When(/^(?:I|we) save the question as "([^"]+)"(?: in the collection "([^"]+)")?$
     throw h.failure(page, `The BI app has a question "${name}" already: a scenario saves its own, never over another.`, { hint: 'Name the question otherwise.' });
   }
   await page.locator('[data-testid="qb-save-button"]').first().click();
-  const dialog = page.getByRole('dialog').first();
+  const dialog = h.dialogWith(page, 'name');
   await dialog.locator('input[name="name"]').fill(name);
   if (collection) {
     const target = await h.oneItem(this, 'collection', collection);
@@ -223,7 +223,7 @@ When(/^(?:I|we) create the dashboard "([^"]+)"$/, async function (name) {
     throw h.failure(page, `The BI app has a dashboard "${name}" already: a scenario makes its own, never takes one over.`, { hint: 'Name the dashboard otherwise.' });
   }
   await newMenu(this, 'Dashboard');
-  const dialog = page.getByRole('dialog').first();
+  const dialog = h.dialogWith(page, 'name');
   await dialog.locator('input[name="name"]').fill(name);
   this.biMade.dashboard.push(name);
   await dialog.getByRole('button').filter({ hasText: /^Create$/ }).click();
@@ -311,7 +311,7 @@ When(/^(?:I|we) create the collection "([^"]+)"$/, async function (name) {
   await h.go(page, `${h.base(this)}/`);
   await h.appReady(page);
   await page.locator('button[aria-label="Create a new collection"]').first().click();
-  const dialog = page.getByRole('dialog').first();
+  const dialog = h.dialogWith(page, 'name');
   await dialog.locator('input[name="name"]').fill(name);
   this.biMade.collection.push(name);
   await dialog.getByRole('button').filter({ hasText: /^Create$/ }).click();

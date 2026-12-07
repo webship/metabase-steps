@@ -183,6 +183,14 @@ async function signIn(world, email, secret) {
   await appReady(page).catch(() => {});
 }
 
+/**
+ * The open dialog that holds this field (a form's dialog: "Save new question", "New dashboard", "New collection",
+ * "Create user"), never an empty one the app keeps in the page (0.64 keeps one).
+ */
+function dialogWith(page, field) {
+  return page.getByRole('dialog').filter({ has: page.locator(`input[name="${field}"]`) }).first();
+}
+
 /** Sign out on the page: the settings menu's "Sign out", waited for until the sign-in page answers. */
 async function signOut(world) {
   const page = world.page;
@@ -397,5 +405,5 @@ After(async function () {
 
 module.exports = {
   WAIT, settings, base, adminPassword, newPassword, hide, escape, names, until, text, noteCookies, go, appReady, signIn,
-  signOut, api, apiGet, apiSend, itemsNamed, oneItem, databaseNamed, usersByEmail, redactErrors, failure, friendly,
+  signOut, dialogWith, api, apiGet, apiSend, itemsNamed, oneItem, databaseNamed, usersByEmail, redactErrors, failure, friendly,
 };

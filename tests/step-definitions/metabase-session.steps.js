@@ -174,14 +174,14 @@ Given(/^the BI app has a user "([^"]+) ([^" ]+)" with the e-mail "([^"]+@[^"]+)"
       throw h.failure(page, 'The BI app offers no "Invite someone" here.', { hint: 'Only its admin makes users: sign in as its admin first.' });
     });
     await invite.click();
-    const dialog = page.getByRole('dialog');
+    const dialog = h.dialogWith(page, 'first_name');
     await dialog.locator('input[name="first_name"]').fill(first);
     await dialog.locator('input[name="last_name"]').fill(last);
     await dialog.locator('input[name="email"]').fill(email);
     await dialog.getByRole('button').filter({ hasText: /^Create$/ }).click();
     const made = await h.until(async () => (await h.usersByEmail(this, email)).length === 1, h.WAIT.request);
     if (!made) throw h.failure(page, `The BI app did not make the user "${email}".`, { hint: 'Check the dialog\'s message (an e-mail taken).' });
-    await dialog.getByRole('button').filter({ hasText: /^Done$/ }).click().catch(() => {});
+    await page.getByRole('dialog').getByRole('button').filter({ hasText: /^Done$/ }).first().click().catch(() => {});
     id = (await h.usersByEmail(this, email))[0].id;
   }
   const [status] = await h.apiSend(this, 'PUT', `/api/user/${id}/password`, { password });
