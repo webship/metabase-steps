@@ -30,6 +30,8 @@ rm -rf "${DIR}" ; mkdir -p "${DIR}" ; chmod 700 "${DIR}"
   { echo 'MB_DB_TYPE=postgres' ; echo 'MB_DB_HOST=db' ; echo 'MB_DB_PORT=5432' ; echo 'MB_DB_DBNAME=metabase'
     echo 'MB_DB_USER=metabase' ; echo "MB_DB_PASS=${dbpw}"
     echo "MB_ENCRYPTION_SECRET_KEY=$(tr -d '\n' < "${METABASE_DEMO_SECRET_FILE}")"
+    # Its sessions signed with a key of their own: without one, anyone who can read the database could forge a session.
+    echo "MB_SESSION_SECRET_KEY=$(openssl rand -hex 32)"
     echo "MB_SITE_URL=http://127.0.0.1:${PORT}"
     # Its heap within the container's cap (the JVM sizes itself otherwise from the host's memory).
     echo "JAVA_OPTS=-Xmx${HEAP} -XX:MaxMetaspaceSize=512m -XX:ReservedCodeCacheSize=128m -XX:MaxDirectMemorySize=64m -Xss512k -XX:+UseSerialGC"
