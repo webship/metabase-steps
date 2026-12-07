@@ -161,11 +161,14 @@ names; a name two items share is refused, never guessed.
 ## Secrets
 
 - The app keeps its session in cookies: `metabase.SESSION` (HttpOnly), `metabase.DEVICE` (HttpOnly) and
-  `metabase.TIMEOUT` (read by the page, so not HttpOnly), all SameSite=Lax. Their values are noted as secrets the moment
+  `metabase.TIMEOUT` (read by the page, so not HttpOnly), SameSite=Lax on plain http. Their values are noted as secrets the moment
   they are set, masked in every failure (with webship-js's own `Page:` line), in webship-js's list of the browser's errors
   and in the reports, and never printed.
-- "Safe for its scheme": the session and device cookies HttpOnly, every cookie of the app SameSite Lax or Strict, and
-  Secure exactly when the app is served over https. Behind a TLS proxy the app flags them Secure when its site URL
+- "Safe for its scheme": the session and device cookies HttpOnly, the app's cookies SameSite Lax or Strict, and Secure
+  exactly when the app is served over https. On https the app sets its device cookie SameSite=None with Secure (it only
+  marks a browser it has seen, for its notice of a sign-in from a new device, and is no session): the step allows that,
+  and only that. Seen on the Webship Workspace's plugin behind DDEV's TLS: `metabase.SESSION` Secure, HttpOnly, Lax;
+  `metabase.TIMEOUT` Secure, Lax; `metabase.DEVICE` Secure, HttpOnly, None. Behind a TLS proxy the app flags them Secure when its site URL
   (`MB_SITE_URL`) is https and the proxy sends `X-Forwarded-Proto`; the Webship Workspace's plugin is proven so on DDEV.
 - Passwords: the admin's read from its file at the run; a scenario user's random, in memory for the scenario, and set
   through the API. A password is set on its field from inside the page, never through an action that types it:

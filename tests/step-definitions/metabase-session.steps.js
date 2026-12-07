@@ -107,9 +107,10 @@ Then(/^(?:I|we) should be signed out of the BI app$/, async function () {
 });
 
 /**
- * The BI app's cookies are safe for the page's scheme: its session cookie and its device cookie HttpOnly, every cookie
- * of the app SameSite=Lax or Strict, and Secure exactly when the app is served over https (a Secure cookie never comes
- * back over plain http). Its timeout cookie is not HttpOnly on purpose: the app's page reads it. Checked after a sign-in.
+ * The BI app's cookies are safe for the page's scheme: its session cookie and its device cookie HttpOnly, its cookies
+ * SameSite=Lax or Strict, and Secure exactly when the app is served over https (a Secure cookie never comes back over
+ * plain http). Two by design: its timeout cookie is not HttpOnly (the app's page reads it), and on https its device
+ * cookie, which only marks a browser it has seen and is no session, is SameSite=None with Secure. Checked after a sign-in.
  *
  * Example #1: Then the BI app's cookies should be safe for its scheme
  * Example #2: And the BI app's cookies should be safe for its scheme
@@ -128,7 +129,11 @@ Then(/^the BI app's cookies should be safe for its scheme$/, async function () {
   if (!session) throw h.failure(page, 'The BI app has set no session cookie.', { hint: 'Sign in first: the session cookie comes with a session.' });
   const wrong = [];
   for (const c of cookies) {
-    if (c.sameSite !== 'Lax' && c.sameSite !== 'Strict') wrong.push(`${c.name} is SameSite=${c.sameSite}`);
+    // The device cookie only marks a browser the app has seen (for its notice of a sign-in from a new device), never a
+    // session: on https the app sets it SameSite=None with Secure, so an embed of the app keeps it. Every other cookie
+    // of the app is Lax or Strict.
+    const deviceOnHttps = c.name === 'metabase.DEVICE' && https && c.sameSite === 'None' && c.secure;
+    if (c.sameSite !== 'Lax' && c.sameSite !== 'Strict' && !deviceOnHttps) wrong.push(`${c.name} is SameSite=${c.sameSite}`);
     if (https && !c.secure) wrong.push(`${c.name} is not Secure on https`);
     if (!https && c.secure) wrong.push(`${c.name} is Secure on plain http (it never comes back)`);
     if (['metabase.SESSION', 'metabase.DEVICE'].includes(c.name) && !c.httpOnly) wrong.push(`${c.name} is not HttpOnly`);
