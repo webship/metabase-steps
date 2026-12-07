@@ -1,0 +1,15 @@
+node_modules/
+.claude/
+tests/reports/*.json
+tests/reports/*.html
+tests/reports/*.pdf
+screenshots/
+videos/
+traces/
+test-results/
+*.har
+*.zip
+*.log
+.DS_Store
+demo-app/
+__pycache__/

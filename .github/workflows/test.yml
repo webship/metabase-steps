@@ -97,7 +97,6 @@ jobs:
           METABASE_PASSWORD_FILE: ${{ runner.temp }}/metabase-admin-password
         run: npm run test:must-fail
 
-      # The server logs the sessions' tokens it ends (32 hex digits): masked here.
       # memory.peak of the demo's containers (their cgroups) after the suites and the must-fail runs, and the browser's.
       - name: Memory peaks
         if: always()
@@ -107,9 +106,10 @@ jobs:
           done
           echo "the test browser: peak $(( $(cat "${RUNNER_TEMP}/browser-peak" 2> /dev/null || echo 0) / 1024 )) MiB"
 
+      # A session id (a UUID) or a long hex value in the server's log: masked.
       - name: The demo's logs
         if: failure()
-        run: docker logs --tail 150 "metabase-steps-${LINE//./-}" 2>&1 | sed -E "s/[0-9a-f]{32,}/…/g" || true
+        run: docker logs --tail 150 "metabase-steps-${LINE//./-}" 2>&1 | sed -E "s/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/…/g; s/[0-9a-f]{32,}/…/g" || true
 
       - name: Upload test report
         if: always()
