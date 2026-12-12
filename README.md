@@ -229,3 +229,7 @@ npx cucumber-js --dry-run # no undefined or ambiguous step
 npx cucumber-js           # the suite (the demo up, METABASE_PASSWORD_FILE set)
 npm run test:must-fail    # the assertions that must fail, each with its message and a hint, and the leak scan
 ```
+
+## Sponsor
+
+Webship-js, its step packs, Webship Workspace and its plugins are free and open source. If they help your team, please [sponsor Webship](https://webship.co/sponsor). Sponsorship keeps them working with every new release of the platforms they test.
