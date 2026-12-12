@@ -1,6 +1,6 @@
 {
   "name": "@webship-js/metabase-steps",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Cucumber step definitions for Metabase, a plugin for webship-js (Playwright and Cucumber): steps for business intelligence — signing in as the admin or a user the scenario made, a wrong password refused, the session cookies kept safe for the scheme, people made by the admin, SQL questions typed and run, rows counted in the notebook, results read, questions saved and opened, dashboards and their cards, collections, and no request outside the app — every question, dashboard, collection and user a scenario makes removed at its end, and every password and session kept out of messages, failures and reports.",
   "main": "tests/step-definitions/metabase-support.js",
   "files": [
@@ -44,6 +44,10 @@
     "gherkin"
   ],
   "author": "Webship.co",
+  "funding": {
+    "type": "individual",
+    "url": "https://webship.co/sponsor"
+  },
   "license": "MIT",
   "repository": {
     "type": "git",
