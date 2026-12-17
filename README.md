@@ -1,5 +1,9 @@
 # metabase-steps
 
+<!-- links:start -->
+**Links:** [npm](https://www.npmjs.com/package/@webship-js/metabase-steps) · [GitHub](https://github.com/webship/metabase-steps) · [Issues](https://github.com/webship/metabase-steps/issues) · [Releases](https://github.com/webship/metabase-steps/releases) · [Docs](https://webship.co/docs/webship-js/2.0.x/metabase-step-definitions) · [Webship-js](https://webship.co/docs/webship-js/2.0.x)
+<!-- links:end -->
+
 <p align="center"><img src="https://raw.githubusercontent.com/webship/metabase-steps/2.0.x/assets/logo.svg" alt="Metabase logo: this pack supports Metabase" width="96"></p>
 
 Cucumber step definitions for Metabase, for [webship-js](https://webship.co/docs/webship-js/2.0.x), a BDD browser
@@ -39,7 +43,7 @@ database "Allotment Society"` and `Then the dashboard "Season overview" should s
 ## Install
 
 ```bash
-npm install --save-dev @webship-js/metabase-steps
+npm install --save-dev webship-js @webship-js/metabase-steps
 ```
 
 List its step definitions in `cucumber.js`, after webship-js's own, and tell it the admin and where its password is:
@@ -58,6 +62,8 @@ worldParameters: {
   },
 },
 ```
+
+In the [Webship Workspace](https://webship.co/docs/webship-workspace/1.0.x) (container-based, DDEV by default), the [`@webship.co/workspace-metabase`](https://webship.co/docs/webship-workspace/1.0.x/plugins/metabase) plugin builds a site and wires this pack into its tests: see [its Install section](https://github.com/webship/workspace-metabase#install).
 
 ## Quick start
 
@@ -113,6 +119,17 @@ network of their own:
 account who signs in, a SQL question saved and opened again, rows counted in the notebook (all, and by crop), a
 collection holding the committee's question, and a dashboard showing the season's harvest. Run twice, it passes twice:
 what a scenario makes is removed at its end.
+
+## Users and roles
+
+The accounts this suite signs in as, each with a real role of Metabase (the build makes them with its own tools).
+
+| User | Role in Metabase | What they can do |
+| --- | --- | --- |
+| `admin` | group Administrators | Settings, people, data permissions |
+| `analyst` | group All Users (data access granted to the group) | Asks questions, builds dashboards |
+
+Roles as Metabase documents them: https://www.metabase.com/docs/latest/people-and-groups/managing
 
 ## Settings
 
