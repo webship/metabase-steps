@@ -141,6 +141,10 @@ All in `worldParameters.businessIntelligence` of `cucumber.js`:
 | `passwordFile` | (none) | A file holding the admin's password; `METABASE_PASSWORD_FILE` in the environment wins. |
 | `blockOutsideRequests` | `false` | Abort every request of the browser to another address than the app's (each still noted). The pack's own suite sets it. |
 
+How long the steps wait comes from webship-js's lengths, `worldParameters.timeouts` in milliseconds (`WEBSHIP_WAIT_<KIND>`
+wins): `lookup` for something that shows only sometimes (5 s), `step` for something the page shows (15 s in this
+repository), `page` for an answer of the app or a query (30 s). The pack needs webship-js 2.0.23 or later.
+
 ## Steps
 
 ### `metabase-session.steps.js` (9)
