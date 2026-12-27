@@ -98,6 +98,14 @@ module.exports = {
       },
       // The waits webship-js adds around each page, scenario and step (milliseconds). The steps of this pack wait on
       // the pages themselves.
+      // The wait lengths of webship-js's waitBudget(), in milliseconds, which every wait of the pack's steps takes:
+      // lookup (something that shows only sometimes), step (something the page shows) and page (an answer of the app,
+      // a query). WEBSHIP_WAIT_LOOKUP, WEBSHIP_WAIT_STEP and WEBSHIP_WAIT_PAGE change them.
+      timeouts: {
+        lookup: 5000,
+        step: 15000,
+        page: 30000,
+      },
       minWaitTime: {
         page: 0,
         before_scenario: 0,

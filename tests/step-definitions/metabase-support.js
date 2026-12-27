@@ -38,8 +38,17 @@ function friendly(options) {
 }
 
 // The budgets of the waits (milliseconds): each is a ceiling, not a pause. A query of the app may take a few seconds.
-// A wait that ends a failing assertion stays well under webship-js's step timeout (45 s), so its own message is what fails.
-const WAIT = { element: 15000, request: 20000, form: 20000, query: 30000 };
+// Each is webship-js's configured length for the scenario that runs now (waitBudget: WEBSHIP_WAIT_<KIND>, then
+// worldParameters.timeouts.<kind> of cucumber.js), which webship-js keeps under its step timeout (45 s), so a wait's
+// own message is what fails. `lookup`: something that shows only sometimes (a prompt, a menu); `element`: something
+// the page shows (the step length); `request`, `form` and `query`: an answer of the app (the page length).
+const WAIT = {
+  get lookup() { return webship.waitBudget(current, 'lookup'); },
+  get element() { return webship.waitBudget(current, 'step'); },
+  get request() { return webship.waitBudget(current, 'page'); },
+  get form() { return webship.waitBudget(current, 'page'); },
+  get query() { return webship.waitBudget(current, 'page'); },
+};
 
 /**
  * The settings of the pack, `worldParameters.businessIntelligence` in cucumber.js: `email` (the admin's sign-in,
@@ -104,20 +113,17 @@ function names(text) {
   return [...String(text).matchAll(/"([^"]*)"/g)].map((m) => m[1]);
 }
 
-/** Wait until fn() gives a truthy value (polled every 100 ms within the budget); returns the last value. */
+/**
+ * Wait until fn() gives a truthy value within the budget; returns that value, else the last value read. The reading
+ * is webship-js's readUntil (its eventually, bounded by the step's time limit); a read that throws counts as "not yet".
+ */
 async function until(fn, budget = WAIT.element) {
-  const end = Date.now() + budget;
-  let value;
-  for (;;) {
-    try { value = await fn(); } catch (e) { value = undefined; }
-    if (value || Date.now() > end) return value;
-    await new Promise((r) => setTimeout(r, 100));
-  }
+  return webship.readUntil(current, fn, Boolean, budget);
 }
 
 /** A page's or an element's text, its whitespace folded. */
 async function text(locator) {
-  return (await locator.innerText({ timeout: 500 }).catch(() => '')).replace(/\s+/g, ' ').trim();
+  return (await locator.innerText({ timeout: WAIT.lookup }).catch(() => '')).replace(/\s+/g, ' ').trim();
 }
 
 /** The values of the app's cookies now (to keep them out of any text the scenario prints). */
@@ -170,12 +176,12 @@ async function signIn(world, email, secret) {
   await page.locator('button[type="submit"]').first().click();
   // Signed in (the sign-in page left), or refused (the form says why): whichever comes first.
   const REFUSED = /Did not match stored password|(?:password|e-?mail)[^.\n]{0,40}(?:incorrect|invalid)|Too many attempts[^.\n]*/i;
-  await until(async () => !new URL(page.url()).pathname.startsWith('/auth/') || REFUSED.test(await page.locator('form').first().innerText({ timeout: 500 }).catch(() => '')), WAIT.form);
-  const left = await until(() => !new URL(page.url()).pathname.startsWith('/auth/'), 300);
+  await until(async () => !new URL(page.url()).pathname.startsWith('/auth/') || REFUSED.test(await page.locator('form').first().innerText({ timeout: WAIT.lookup }).catch(() => '')), WAIT.form);
+  const left = !new URL(page.url()).pathname.startsWith('/auth/');
   await noteCookies(world);
   if (!left) {
     world.biSignedIn = false;
-    const said = (await page.locator('form').first().innerText({ timeout: 500 }).catch(() => '')).match(REFUSED);
+    const said = (await page.locator('form').first().innerText({ timeout: WAIT.lookup }).catch(() => '')).match(REFUSED);
     throw failure(page, `The BI app did not sign "${email}" in: ${said ? said[0] : 'the sign-in page came back'}.`, {
       hint: 'Check the user\'s e-mail and password (the admin\'s in its password file), and that the user is active.',
     });
@@ -193,17 +199,14 @@ function dialogWith(page, field) {
 
 /**
  * Fill a field of a form that may still be setting itself up (a dialog's form sets its first values just after it
- * shows, and on a slow host that can clear what was typed): filled again until it holds the value.
+ * shows, and on a slow host that can clear what was typed): webship-js's typeLocator clicks it, lets the page settle
+ * (the form has set itself up by then), types the value as a person does, and waits web-first until the field holds
+ * it; a miss says what the field holds. No retry loop around the fill.
  */
 async function fillField(field, value) {
   await field.waitFor({ state: 'visible', timeout: WAIT.element });
-  const held = await until(async () => {
-    if ((await field.inputValue()) === value) return true;
-    await field.fill(value);
-    await new Promise((r) => setTimeout(r, 300));
-    return (await field.inputValue()) === value;
-  }, WAIT.element);
-  if (!held) throw new Error(`The field did not keep the text "${value}".`);
+  const name = (await field.getAttribute('name').catch(() => '')) || 'the field';
+  await webship.typeLocator(field.page(), field, value, { world: current, name: `"${name}"`, timeout: WAIT.element });
 }
 
 /** Sign out on the page: the settings menu's "Sign out", waited for until the sign-in page answers. */
@@ -212,7 +215,7 @@ async function signOut(world) {
   const menu = page.locator('[data-testid="app-switcher-target"]').first();
   if (!(await menu.isVisible().catch(() => false))) {
     await go(page, `${base(world)}/`);
-    if (!(await menu.waitFor({ state: 'visible', timeout: 8000 }).then(() => true, () => false))) return false;
+    if (!(await menu.waitFor({ state: 'visible', timeout: WAIT.lookup }).then(() => true, () => false))) return false;
   }
   await menu.click();
   await page.getByRole('menuitem').filter({ hasText: /^Sign out$/ }).click();

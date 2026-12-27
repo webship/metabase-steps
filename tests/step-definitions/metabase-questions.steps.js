@@ -35,7 +35,7 @@ async function results(world) {
 async function pickDatabase(world, name) {
   const page = world.page;
   const selected = page.locator('[data-testid="selected-database"]').first();
-  if (await h.until(async () => (await h.text(selected)) === name, 3000)) return;
+  if (await h.until(async () => (await h.text(selected)) === name, h.WAIT.lookup)) return;
   if (await selected.isVisible().catch(() => false)) await selected.click();
   await page.getByText(name, { exact: true }).last().click();
   await h.until(async () => (await h.text(selected)) === name, h.WAIT.element);
@@ -184,7 +184,7 @@ When(/^(?:I|we) save the question as "([^"]+)"(?: in the collection "([^"]+)")?$
   await dialog.locator('[data-testid="save-question-button"]').click();
   // The app may offer to add the question to a dashboard: not now.
   const notNow = page.getByRole('button').filter({ hasText: /^Not now$/ });
-  if (await h.until(() => notNow.isVisible(), 2500)) await notNow.click();
+  if (await h.until(() => notNow.isVisible(), h.WAIT.lookup)) await notNow.click();
   if (!(await h.until(() => /^\/question\/\d+/.test(new URL(page.url()).pathname), h.WAIT.element))) {
     throw h.failure(page, `The BI app did not save the question "${name}".`, { hint: 'Check the dialog\'s message.' });
   }
@@ -229,7 +229,7 @@ When(/^(?:I|we) create the dashboard "([^"]+)"$/, async function (name) {
   await dialog.getByRole('button').filter({ hasText: /^Create$/ }).click();
   await page.waitForURL((u) => /^\/dashboard\/\d+/.test(u.pathname), { timeout: h.WAIT.element });
   const save = page.locator('[data-testid="save-edit-button"]').first();
-  if (await h.until(() => save.isVisible(), 5000)) await save.click();
+  if (await h.until(() => save.isVisible(), h.WAIT.lookup)) await save.click();
   await h.until(async () => !(await save.isVisible().catch(() => false)), h.WAIT.element);
 });
 
